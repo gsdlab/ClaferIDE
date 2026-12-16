@@ -175,3 +175,12 @@ Need help?
 The server uses `claferc` from the Clafer Tools 0.6.1 Java bundle for compilation and its startup version check. Update submodules together with the application and put the tools on `PATH`. For an older Haskell compiler, set `"compiler": "clafer"` in `Server/config.json`.
 
 The `clafersg` backend reads `.cfr` directly, so it requires no generated JavaScript. Optional `claferIG` backends retain their existing installation requirements.
+
+
+### Java server smoke coverage
+
+The smoke suite starts the actual Express server and runs Java `claferc`, `clafersg`, Graphviz and a Chromium browser. It checks compilation formats, file imports/uploads/downloads, static instances, temporal traces, both graphs, session isolation and recovery after invalid input. The browser compiles, runs the native solver and recovers from a compilation error.
+
+Install Java 21+, Node 24+, Graphviz and the Java compiler/solver launchers with their companion jars. From `Server`, run `npm ci` and `npx playwright install --with-deps chromium`, then `CLAFER_TOOLS=/path/to/java-tools npm run test:smoke`. `npm test` runs the shared platform tests. CI builds a pinned Java implementation; update the workflow's compiler revision deliberately when testing a newer toolchain.
+
+The server runs with an isolated command path and a tested, failing Haskell-compiler trap. This suite covers the Java workflow; the optional legacy `claferIG` backend has separate installation requirements. CI retains browser traces, screenshots and server logs for failures.

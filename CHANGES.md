@@ -2,6 +2,9 @@
 
 Minor release with Clafer 0.6.1.
 
+* Exercise the real server and browser in CI with Java compilation, static instances, temporal traces, imports, uploads, downloads, and model/solution graphs, while blocking the Haskell compiler.
+* Wait for the current compilation after a solver session ends, and reject model-graph requests after a failed or unfinished compilation instead of returning stale output.
+
 * Compile models with Java `claferc` and check that compiler at startup, through the updated shared platform. The server configuration can select `clafer` explicitly for a legacy installation.
 
 ##### ClaferIDE Version 0.6.0, Nov 29, 2026
