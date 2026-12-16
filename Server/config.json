@@ -1,4 +1,5 @@
 {
+	"compiler": "claferc",
 	"pageTitle": "ClaferIDE",
 	"port": "8094",
 	"inactivityTimeout": "600000",
