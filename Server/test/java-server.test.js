@@ -13,9 +13,13 @@ const serverSource = path.resolve(__dirname, '..');
 const output = path.join(serverSource, 'test-results', 'java-server');
 
 async function executable(name) {
-  for (const directory of process.env.PATH.split(path.delimiter)) {
+  for (const directory of (process.env.PATH || '').split(path.delimiter)) {
+    if (!directory) continue;
     const file = path.join(directory, name);
-    try { await fs.access(file, fs.constants.X_OK); return await fs.realpath(file); } catch {}
+    try {
+      await fs.access(file, fs.constants.X_OK);
+      if ((await fs.stat(file)).isFile()) return await fs.realpath(file);
+    } catch {}
   }
   throw new Error(`Required executable is missing: ${name}`);
 }
@@ -98,9 +102,11 @@ async function fixture() {
     await assert.rejects(fs.access(attempts), { code: 'ENOENT' }, 'Haskell compiler was invoked');
   };
   const close = async () => {
-    try { process.kill(-child.pid, 'SIGTERM'); } catch (error) { if (error.code !== 'ESRCH') throw error; }
-    await Promise.race([new Promise(resolve => child.once('close', resolve)), delay(2000)]);
-    try { process.kill(-child.pid, 'SIGKILL'); } catch (error) { if (error.code !== 'ESRCH') throw error; }
+    if (child.exitCode === null && child.signalCode === null) {
+      try { process.kill(-child.pid, 'SIGTERM'); } catch (error) { if (error.code !== 'ESRCH') throw error; }
+      await Promise.race([new Promise(resolve => child.once('close', resolve)), delay(2000)]);
+      try { process.kill(-child.pid, 'SIGKILL'); } catch (error) { if (error.code !== 'ESRCH') throw error; }
+    }
     await fs.writeFile(path.join(output, 'server.log'), log);
     await fs.rm(work, { recursive: true, force: true });
   };
