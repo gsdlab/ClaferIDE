@@ -212,12 +212,16 @@ test('ClaferIDE browser and HTTP workflows use the real Java tools', { timeout: 
     assert.match(alloyGraph, /<svg/);
     await control(server, 'smoke-alloy', 'alloyIG-check', { backend: 'alloyIG', operation_arg1: '0' });
     assert.match(await solverOutput(server, 'smoke-alloy', /assertion\(s\) checked/), /1 with a counterexample/);
+    await control(server, 'smoke-alloy', 'alloyIG-clafer_model', { backend: 'alloyIG' });
+    await solverOutput(server, 'smoke-alloy', /Global scope\s*=\s*1/);
     await control(server, 'smoke-alloy', 'setDefaultScope', { backend: 'alloyIG', operation_arg1: '2' });
     await solverOutput(server, 'smoke-alloy', /Global scope set to 2/);
-    successful(await compile(server, 'smoke-alloy', 'ReloadedFeature\n', { ss: 'simple' }));
+    successful(await compile(server, 'smoke-alloy', 'ReloadedFeature\n  opt ?\n', { ss: 'simple' }));
     await control(server, 'smoke-alloy', 'alloyIG-reload', { backend: 'alloyIG' });
     await control(server, 'smoke-alloy', 'alloyIG-next_instance', { backend: 'alloyIG' });
-    await solverOutput(server, 'smoke-alloy', /ReloadedFeature/);
+    await solverOutput(server, 'smoke-alloy', /ReloadedFeature[\s\S]*--- Instance \d+ End ---/);
+    await control(server, 'smoke-alloy', 'alloyIG-next_config', { backend: 'alloyIG' });
+    await solverOutput(server, 'smoke-alloy', /=== Instance \d+ Begin ===[\s\S]*ReloadedFeature/);
     await control(server, 'smoke-alloy', 'alloyIG-quit', { backend: 'alloyIG' });
 
     const imported = successful(await compile(server, 'smoke-imports',
@@ -259,6 +263,8 @@ test('ClaferIDE browser and HTTP workflows use the real Java tools', { timeout: 
     await solverOutput(server, 'smoke-alloy-temporal', /=== Trace 1 Begin ===/);
     await control(server, 'smoke-alloy-temporal', 'alloyIG-trace_length', { backend: 'alloyIG', operation_arg1: '2' });
     await solverOutput(server, 'smoke-alloy-temporal', /maximum trace length is 2/);
+    await control(server, 'smoke-alloy-temporal', 'alloyIG-next_instance', { backend: 'alloyIG' });
+    await solverOutput(server, 'smoke-alloy-temporal', /--- Trace \d+ End ---/);
     await control(server, 'smoke-alloy-temporal', 'alloyIG-fork', { backend: 'alloyIG', operation_arg1: '1' });
     await solverOutput(server, 'smoke-alloy-temporal', /=== Trace|No other trace/);
     await control(server, 'smoke-alloy-temporal', 'alloyIG-next_config', { backend: 'alloyIG' });
@@ -298,6 +304,10 @@ test('ClaferIDE browser and HTTP workflows use the real Java tools', { timeout: 
     await page.locator('#RunStop').click();
     await page.waitForFunction(() => ace.edit('console_editor').getValue().includes('=== Instance 1 Begin ==='));
     assert.match(await page.locator('#backend option:checked').innerText(), /clafersg.*Alloy/);
+    assert.equal(await page.locator('#alloyIG-fork').isDisabled(), true);
+    assert.equal(await page.locator('#alloyIG-trace_length').isDisabled(), true);
+    assert.equal(await page.locator('#alloyIG-next_config').isDisabled(), false);
+    assert.equal(await page.locator('#alloyIG-clafer_model').isDisabled(), false);
     await page.locator('#alloyIG-quit').click();
     await page.waitForFunction(() => document.querySelector('#RunStop').value === 'Run');
     assert.deepEqual(pageErrors, []);

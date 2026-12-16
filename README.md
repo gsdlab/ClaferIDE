@@ -25,7 +25,7 @@ See [clafer.org](http://clafer.org).
 * Compiles the model to HTML for syntax highlighting and navigation via hyperlinks or error highlighting.
 * Instantiates the model with `clafersg`, using automatic backend selection by default or explicit Alloy selection, and allows for global scope setting and requesting a next instance.
 * Provides a set of predefined examples that can be compiled and instantiated.
-* Temporal (behavioral) Clafer models can be edited and compiled, and both backend selections give their traces through Java Alloy, with the buttons Next, Diff, Fork, Next Config, Check, TL, Reload and Clafer Model. Fork, Next Config and TL are disabled for a static model; Diff and Check work for both static and temporal models. Clafer Model is also available for static models with explicit Alloy selection.
+* Temporal (behavioral) Clafer models can be edited and compiled, and both backend selections give their traces through Java Alloy, with the buttons Next, Diff, Fork, Next Config, Check, TL, Reload and Clafer Model. With automatic backend selection, Fork, Next Config, TL and Clafer Model are disabled for a static model; Diff and Check work for both static and temporal models. With explicit Alloy selection, Next Config and Clafer Model are also available for static models.
 
 ### Nature
 
