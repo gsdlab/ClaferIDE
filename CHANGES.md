@@ -2,6 +2,8 @@
 
 Minor release with Clafer 0.6.1.
 
+* Use the updated shared startup script to check Java `claferc` and `clafersg`, then launch the server under Supervisor from any working directory without probing the retired executables.
+
 * Exercise the real server and browser in CI with Java compilation, static instances, temporal traces, imports, uploads, downloads, and model/solution graphs, while blocking the Haskell compiler.
 * Wait for the current compilation after a solver session ends, and reject model-graph requests after a failed or unfinished compilation instead of returning stale output.
 
