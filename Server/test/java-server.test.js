@@ -66,16 +66,20 @@ async function fixture() {
     await fs.symlink(await executable(name), path.join(commands, name));
   }
   const trap = path.join(commands, 'clafer');
-  await fs.writeFile(trap, '#!/bin/sh\nprintf attempted >> "$CLAFER_SMOKE_ATTEMPTS"\nexit 86\n', { mode: 0o755 });
+  for (const name of ['clafer', 'claferIG']) {
+    await fs.writeFile(path.join(commands, name), '#!/bin/sh\nprintf attempted >> "$CLAFER_SMOKE_ATTEMPTS"\nexit 86\n', { mode: 0o755 });
+  }
   const env = { ...process.env, PATH: commands, CLAFER_SMOKE_ATTEMPTS: attempts,
     JAVA_TOOL_OPTIONS: `-Dclafer.executable="${trap}"` };
   delete env.JDK_JAVA_OPTIONS;
   delete env._JAVA_OPTIONS;
   // Prove the tripwire works before trusting the absence of fallback attempts.
-  const probe = spawnSync(trap, [], { env });
-  assert.equal(probe.status, 86);
-  assert.match(await fs.readFile(attempts, 'utf8'), /attempted/);
-  await fs.unlink(attempts);
+  for (const name of ['clafer', 'claferIG']) {
+    const probe = spawnSync(path.join(commands, name), [], { env });
+    assert.equal(probe.status, 86);
+    assert.match(await fs.readFile(attempts, 'utf8'), /attempted/);
+    await fs.unlink(attempts);
+  }
   const configFile = path.join(app, 'config.json');
   const config = JSON.parse(await fs.readFile(configFile, 'utf8'));
   assert.equal(config.compiler, 'claferc', 'The app must retain its Java compiler default');
@@ -99,7 +103,7 @@ async function fixture() {
     return response;
   };
   const noFallback = async () => {
-    await assert.rejects(fs.access(attempts), { code: 'ENOENT' }, 'Haskell compiler was invoked');
+    await assert.rejects(fs.access(attempts), { code: 'ENOENT' }, 'A retired compiler or claferIG executable was invoked');
   };
   const close = async () => {
     if (child.exitCode === null && child.signalCode === null) {
@@ -195,6 +199,31 @@ test('ClaferIDE browser and HTTP workflows use the real Java tools', { timeout: 
     await solverOutput(server, 'smoke-static', /=== Instance 2 Begin ===/);
     await control(server, 'smoke-static', 'chocoIG-quit');
 
+    successful(await compile(server, 'smoke-alloy', 'Feature\n  extra ?\nassert [ no Feature.extra ]\n', { ss: 'simple' }));
+    assert.equal(await control(server, 'smoke-alloy', 'run', { backend: 'alloyIG' }), 'started');
+    await solverOutput(server, 'smoke-alloy', /=== Instance 1 Begin ===/);
+    await control(server, 'smoke-alloy', 'alloyIG-next_instance', { backend: 'alloyIG' });
+    await solverOutput(server, 'smoke-alloy', /=== Instance 2 Begin ===/);
+    const alloyGraph = await until(async () => {
+      const response = await fetch(server.base + '/solutiongraph', { method: 'POST',
+        body: new URLSearchParams({ windowKey: 'smoke-alloy' }), signal: AbortSignal.timeout(10000) });
+      return response.ok ? response.text() : null;
+    }, 'Alloy solution graph');
+    assert.match(alloyGraph, /<svg/);
+    await control(server, 'smoke-alloy', 'alloyIG-check', { backend: 'alloyIG', operation_arg1: '0' });
+    assert.match(await solverOutput(server, 'smoke-alloy', /assertion\(s\) checked/), /1 with a counterexample/);
+    await control(server, 'smoke-alloy', 'alloyIG-clafer_model', { backend: 'alloyIG' });
+    await solverOutput(server, 'smoke-alloy', /Global scope\s*=\s*1/);
+    await control(server, 'smoke-alloy', 'setDefaultScope', { backend: 'alloyIG', operation_arg1: '2' });
+    await solverOutput(server, 'smoke-alloy', /Global scope set to 2/);
+    successful(await compile(server, 'smoke-alloy', 'ReloadedFeature\n  opt ?\n', { ss: 'simple' }));
+    await control(server, 'smoke-alloy', 'alloyIG-reload', { backend: 'alloyIG' });
+    await control(server, 'smoke-alloy', 'alloyIG-next_instance', { backend: 'alloyIG' });
+    await solverOutput(server, 'smoke-alloy', /ReloadedFeature[\s\S]*--- Instance \d+ End ---/);
+    await control(server, 'smoke-alloy', 'alloyIG-next_config', { backend: 'alloyIG' });
+    await solverOutput(server, 'smoke-alloy', /=== Instance \d+ Begin ===[\s\S]*ReloadedFeature/);
+    await control(server, 'smoke-alloy', 'alloyIG-quit', { backend: 'alloyIG' });
+
     const imported = successful(await compile(server, 'smoke-imports',
       '//# OPTIONS --import=Examples/SmokeBase.cfr\nItem : Base\n[ some Item.child ]\n'));
     assert.match(imported.rich_explicit_clafer.result, /Base/);
@@ -228,6 +257,20 @@ test('ClaferIDE browser and HTTP workflows use the real Java tools', { timeout: 
     await control(server, 'smoke-temporal', 'run');
     await solverOutput(server, 'smoke-temporal', /=== Trace 1 Begin ===/);
     await control(server, 'smoke-temporal', 'chocoIG-quit');
+    successful(await compile(server, 'smoke-alloy-temporal',
+      '//# OPTIONS --tl=3\nA ?\n[ initially no A ]\n[ X some A ]\n'));
+    await control(server, 'smoke-alloy-temporal', 'run', { backend: 'alloyIG' });
+    await solverOutput(server, 'smoke-alloy-temporal', /=== Trace 1 Begin ===/);
+    await control(server, 'smoke-alloy-temporal', 'alloyIG-trace_length', { backend: 'alloyIG', operation_arg1: '2' });
+    await solverOutput(server, 'smoke-alloy-temporal', /maximum trace length is 2/);
+    await control(server, 'smoke-alloy-temporal', 'alloyIG-next_instance', { backend: 'alloyIG' });
+    await solverOutput(server, 'smoke-alloy-temporal', /--- Trace \d+ End ---/);
+    await control(server, 'smoke-alloy-temporal', 'alloyIG-fork', { backend: 'alloyIG', operation_arg1: '1' });
+    await solverOutput(server, 'smoke-alloy-temporal', /=== Trace|No other trace/);
+    await control(server, 'smoke-alloy-temporal', 'alloyIG-next_config', { backend: 'alloyIG' });
+    await solverOutput(server, 'smoke-alloy-temporal', /=== Trace|No solution has another configuration/);
+    await control(server, 'smoke-alloy-temporal', 'alloyIG-quit', { backend: 'alloyIG' });
+
     await server.noFallback();
 
     browser = await chromium.launch({ headless: true });
@@ -256,6 +299,17 @@ test('ClaferIDE browser and HTTP workflows use the real Java tools', { timeout: 
     await page.locator('#submitText').click();
     await page.waitForFunction(() => document.querySelector('#alloy_format')?.value.includes('sig BrowserRecovered'));
     assert.equal(await page.locator('#RunStop').isEnabled(), true);
+    await page.locator('#backend').selectOption('alloyIG');
+    await page.evaluate(() => ace.edit('console_editor').setValue(''));
+    await page.locator('#RunStop').click();
+    await page.waitForFunction(() => ace.edit('console_editor').getValue().includes('=== Instance 1 Begin ==='));
+    assert.match(await page.locator('#backend option:checked').innerText(), /clafersg.*Alloy/);
+    assert.equal(await page.locator('#alloyIG-fork').isDisabled(), true);
+    assert.equal(await page.locator('#alloyIG-trace_length').isDisabled(), true);
+    assert.equal(await page.locator('#alloyIG-next_config').isDisabled(), false);
+    assert.equal(await page.locator('#alloyIG-clafer_model').isDisabled(), false);
+    await page.locator('#alloyIG-quit').click();
+    await page.waitForFunction(() => document.querySelector('#RunStop').value === 'Run');
     assert.deepEqual(pageErrors, []);
     await page.screenshot({ path: path.join(output, 'browser.png'), fullPage: true });
     await server.noFallback();

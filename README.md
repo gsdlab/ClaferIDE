@@ -23,9 +23,9 @@ See [clafer.org](http://clafer.org).
 * Provides a web-based IDE for modeling in Clafer.
 * Provides an source code editor (ACE).
 * Compiles the model to HTML for syntax highlighting and navigation via hyperlinks or error highlighting.
-* Instantiates the model with `clafersg`, by default, or `claferIG`, and allows for global scope setting and requesting a next instance.
+* Instantiates the model with `clafersg`, using automatic backend selection by default or explicit Alloy selection, and allows for global scope setting and requesting a next instance.
 * Provides a set of predefined examples that can be compiled and instantiated.
-* Temporal (behavioral) Clafer models can be edited and compiled, and both solution generators give their traces with Alloy, with the buttons Next, Diff, Fork, Next Config, Check, TL, Reload and Clafer Model. With `clafersg`, the buttons for temporal models only (Fork, Next Config, TL and Clafer Model) are disabled for a static model; Diff and Check work for both.
+* Temporal (behavioral) Clafer models can be edited and compiled, and both backend selections give their traces through Java Alloy, with the buttons Next, Diff, Fork, Next Config, Check, TL, Reload and Clafer Model. With automatic backend selection, Fork, Next Config, TL and Clafer Model are disabled for a static model; Diff and Check work for both static and temporal models. With explicit Alloy selection, Next Config and Clafer Model are also available for static models.
 
 ### Nature
 
@@ -77,7 +77,7 @@ git submodule foreach git checkout develop
 
 This will download all the required `Node.js` modules.
 
-4. Install the backends `clafer`, `claferIG`, `clafersg` into some location `<bin>` found on `PATH`. The backends in `Server/Backends/backends.json` run them from `PATH`.
+4. Install the backends `claferc`, `clafersg` into some location `<bin>` found on `PATH`. The backends in `Server/Backends/backends.json` run them from `PATH`.
 
 The fastest way is to unzip a binary distribution into the folder `<bin>`.
 
@@ -102,17 +102,13 @@ All URLs of the tool are relative, so a reverse proxy can serve it under a path,
 
 A model can import other models with `//# OPTIONS --import=...` (Clafer 0.5.4). Since a submitted model may come from anyone, the tool restricts its imports: only `.cfr` files: local files only from the tool's `Examples` folder (`--import=Examples/<file>.cfr`), and URLs only from public addresses and not served as web pages (e.g., `--import=https://example.org/models/design-space.cfr`). A model opened with `?claferFileURL=` imports relative to its URL, so a model next to it on the same server can be imported by its name; a server on a private address (e.g., a wiki on `localhost`) cannot serve imports. The buttons **URL** and **import** next to the example selector copy the selected example's URL (`<tool URL>/Examples/<file>.cfr`) and the line `//# OPTIONS --import=Examples/<file>.cfr`.
 
-2. Make sure `clafer`, `claferIG`, `clafersg`, `node`, and `java` are in `PATH` environment variables, so they can be executed without any path prefixes.
+2. Make sure `claferc`, `clafersg`, `node`, and `java` are in `PATH` environment variables, so they can be executed without any path prefixes.
 
 3. Running the following commands should produce the following results or later version:
 
-`clafer --version`
+`claferc --version`
 
-> `Clafer v0.6.1.2026-12-15`
-
-`claferIG --version`
-
-> `ClaferIG v0.6.1.2026-12-15`
+> `claferc v0.6.1`
 
 `clafersg --version`
 
@@ -174,7 +170,7 @@ Need help?
 
 The server uses `claferc` from the Clafer Tools 0.6.1 Java bundle for compilation and its startup version check. Update submodules together with the application and put the tools on `PATH`. For an older Haskell compiler, set `"compiler": "clafer"` in `Server/config.json`.
 
-The `clafersg` backend reads `.cfr` directly, so it requires no generated JavaScript. Optional `claferIG` backends retain their existing installation requirements.
+The `clafersg` backend reads `.cfr` directly, so it requires no generated JavaScript. The Alloy selection also runs `clafersg`, with `--backend alloy --repl`; `claferIG` is no longer required. Existing `alloyIG` selections and compiler scope-strategy forwarding are preserved. This requires Clafer Tools 0.6.1 with static Alloy and solver compiler-option support.
 
 
 ### Java server smoke coverage
@@ -183,4 +179,4 @@ The smoke suite starts the actual Express server and runs Java `claferc`, `clafe
 
 Install Java 21+, Node 24+, Graphviz and the Java compiler/solver launchers with their companion jars. From `Server`, run `npm ci` and `npx playwright install --with-deps chromium`, then `CLAFER_TOOLS=/path/to/java-tools npm run test:smoke`. `npm test` runs the shared platform tests. CI builds a pinned Java implementation; update the workflow's compiler revision deliberately when testing a newer toolchain.
 
-The server runs with an isolated command path and a tested, failing Haskell-compiler trap. This suite covers the Java workflow; the optional legacy `claferIG` backend has separate installation requirements. CI retains browser traces, screenshots and server logs for failures.
+The server runs with an isolated command path and tested, failing traps for `clafer` and `claferIG`. It exercises both automatic backend selection and explicit Java Alloy, including static instances and temporal controls. CI retains browser traces, screenshots and server logs for failures.
