@@ -2,6 +2,8 @@
 
 Minor release with Clafer 0.6.1.
 
+* Use the updated shared startup script to check Java `claferc` and `clafersg`, then launch the server under Supervisor from any working directory without probing the retired executables.
+
 * Run the Alloy backend through Java `clafersg --backend alloy`, keeping the existing backend selection and controls. Startup, browser and server smoke coverage block both `clafer` and `claferIG`.
 
 * Exercise the real server and browser in CI with Java compilation, static instances, temporal traces, imports, uploads, downloads, and model/solution graphs, while blocking the Haskell compiler.

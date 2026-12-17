@@ -216,7 +216,7 @@ test('ClaferIDE browser and HTTP workflows use the real Java tools', { timeout: 
     await solverOutput(server, 'smoke-alloy', /Global scope\s*=\s*1/);
     await control(server, 'smoke-alloy', 'setDefaultScope', { backend: 'alloyIG', operation_arg1: '2' });
     await solverOutput(server, 'smoke-alloy', /Global scope set to 2/);
-    successful(await compile(server, 'smoke-alloy', 'ReloadedFeature\n  extra ?\n', { ss: 'simple' }));
+    successful(await compile(server, 'smoke-alloy', 'ReloadedFeature\n  optionalChild ?\n', { ss: 'simple' }));
     await control(server, 'smoke-alloy', 'alloyIG-reload', { backend: 'alloyIG' });
     await control(server, 'smoke-alloy', 'alloyIG-next_instance', { backend: 'alloyIG' });
     await solverOutput(server, 'smoke-alloy', /ReloadedFeature[\s\S]*--- Instance \d+ End ---/);
