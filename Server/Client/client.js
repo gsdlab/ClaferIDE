@@ -261,7 +261,7 @@ function getConfiguration()
     return {"modules": modules, "settings": settings};
 }
 
-// what claferIG says about the graph of a solution, which the tool saves after each solution
+// What the Alloy backend says about the graph saved after each solution.
 var GRAPH_SAVED = /Saved to \S+\.dot\r?\n/;
 var GRAPH_MESSAGES = /(Saved to \S+\.dot|No solution yet: type 'n' for the first one\.)\r?\n/g;
 
