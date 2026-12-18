@@ -233,7 +233,7 @@ test('ClaferIDE browser and HTTP workflows use the real Java tools', { timeout: 
     for (const id of ['html', 'json', 'rich_explicit_clafer', 'core_explicit_clafer'])
       assert.equal(numericFormats[id].message, 'OK', id);
     assert.equal(await control(server, 'smoke-z3', 'run', { backend: 'z3IG' }), 'started');
-    assert.match(await solverOutput(server, 'smoke-z3', /--- Instance 1 End ---/), /y -> 3\/4/);
+    assert.match(await solverOutput(server, 'smoke-z3', /--- Instance 1 End ---/), /y -> 0\.75\n/);
     await control(server, 'smoke-z3', 'setDefaultScope', { backend: 'z3IG', operation_arg1: '2' });
     await solverOutput(server, 'smoke-z3', /Global scope = 2/);
     await control(server, 'smoke-z3', 'z3IG-quit', { backend: 'z3IG' });
