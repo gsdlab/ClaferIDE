@@ -3,7 +3,7 @@
 // The model is temporal, so its instances are traces. Press Next to see the one trace of
 // this model: the counters count in step, fixed_counter from 1 to 5, counter_2_to_6 from
 // 2 to 6 and counter_3_to_7 from 3 to 7, and the trace loops back to the first state.
-// Alloy only.
+// Alloy only: Z3 does not quantify over integer (all v : integer below).
 //
 // A trace is a single loop, so the counters must fit into it together: their periods
 // (here all 5) need a common multiple within the maximum trace length (TL, by default

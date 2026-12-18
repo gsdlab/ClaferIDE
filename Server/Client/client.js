@@ -166,7 +166,8 @@ function getConfiguration()
 			},
 			"onStarted": function (module)
 			{
-		        module.host.print("ClaferIDE> Running the chosen solution generator...\n");
+		        // the backend chosen in the list, e.g., clafersg (auto); clafersg says which backend auto chooses
+		        module.host.print("ClaferIDE> Running " + $("#backend option:selected").text() + "...\n");
 		        module.host.storage.showGraph = true;
 			},
 			"onStopped": function (module)
