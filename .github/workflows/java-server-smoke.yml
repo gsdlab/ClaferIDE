@@ -26,7 +26,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: gsdlab/chocosolver
-          ref: 7c0e845d4dabc4e433caed6f1eac16dc8ce6d14f # gsdlab/chocosolver#145: the Z3 REPL scope commands of clafersg (Z3)
+          ref: 7c741d1abb5f21e6dca0042848d1c503f59ba494 # release-0-6-1 with gsdlab/chocosolver#145 and #146: the Z3 REPL's scope commands and its decimals
           path: java-tools
           persist-credentials: false
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
