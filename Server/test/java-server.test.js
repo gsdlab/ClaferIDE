@@ -224,6 +224,20 @@ test('ClaferIDE browser and HTTP workflows use the real Java tools', { timeout: 
     await solverOutput(server, 'smoke-alloy', /=== Instance \d+ Begin ===[\s\S]*ReloadedFeature/);
     await control(server, 'smoke-alloy', 'alloyIG-quit', { backend: 'alloyIG' });
 
+    // Alloy cannot express decimals and reals: only its own output fails, and Z3 solves the model
+    const numeric = await compile(server, 'smoke-z3', 'x -> decimal = 1.5\ny -> real\n[ y * 2 = x.dref ]\n');
+    assert.equal(numeric.message, 'Success', numeric.compiler_message);
+    assert.match(numeric.compiler_message, /The alloy output is not available:[\s\S]*does not support/);
+    const numericFormats = formats(numeric);
+    assert.equal(numericFormats.alloy.message, 'compile_error');
+    for (const id of ['html', 'json', 'rich_explicit_clafer', 'core_explicit_clafer'])
+      assert.equal(numericFormats[id].message, 'OK', id);
+    assert.equal(await control(server, 'smoke-z3', 'run', { backend: 'z3IG' }), 'started');
+    assert.match(await solverOutput(server, 'smoke-z3', /--- Instance 1 End ---/), /y -> 3\/4/);
+    await control(server, 'smoke-z3', 'setDefaultScope', { backend: 'z3IG', operation_arg1: '2' });
+    await solverOutput(server, 'smoke-z3', /Global scope = 2/);
+    await control(server, 'smoke-z3', 'z3IG-quit', { backend: 'z3IG' });
+
     const imported = successful(await compile(server, 'smoke-imports',
       '//# OPTIONS --import=Examples/SmokeBase.cfr\nItem : Base\n[ some Item.child ]\n'));
     assert.match(imported.rich_explicit_clafer.result, /Base/);
@@ -254,8 +268,17 @@ test('ClaferIDE browser and HTTP workflows use the real Java tools', { timeout: 
       '//# OPTIONS --tl=3\nA ?\n[ initially no A ]\n[ X some A ]\n');
     successful(temporal);
     assert.equal(temporal.temporal, true);
-    await control(server, 'smoke-temporal', 'run');
-    await solverOutput(server, 'smoke-temporal', /=== Trace 1 Begin ===/);
+    await control(server, 'smoke-temporal', 'run', { intHighScopeValue: '127' });
+    // Choco's integer bound is not passed to Alloy, which would solve the trace with 8-bit integers
+    let temporalArgs = '';
+    const temporalOutput = await until(async () => {
+      const value = await (await server.request('/poll', { windowKey: 'smoke-temporal', command: 'ping' })).json();
+      temporalArgs += value.ig_args || '';
+      return /=== Trace 1 Begin ===/.test(value.message || '') ? value : null;
+    }, 'temporal trace');
+    assert.ok(temporalOutput);
+    assert.match(temporalArgs, /clafersg/);
+    assert.doesNotMatch(temporalArgs, /--maxint/);
     await control(server, 'smoke-temporal', 'chocoIG-quit');
     successful(await compile(server, 'smoke-alloy-temporal',
       '//# OPTIONS --tl=3\nA ?\n[ initially no A ]\n[ X some A ]\n'));
@@ -306,7 +329,8 @@ test('ClaferIDE browser and HTTP workflows use the real Java tools', { timeout: 
     assert.match(await page.locator('#backend option:checked').innerText(), /clafersg.*Alloy/);
     assert.equal(await page.locator('#alloyIG-fork').isDisabled(), true);
     assert.equal(await page.locator('#alloyIG-trace_length').isDisabled(), true);
-    assert.equal(await page.locator('#alloyIG-next_config').isDisabled(), false);
+    // another configuration of a static model can take Alloy very long to rule out
+    assert.equal(await page.locator('#alloyIG-next_config').isDisabled(), true);
     assert.equal(await page.locator('#alloyIG-clafer_model').isDisabled(), false);
     await page.locator('#alloyIG-quit').click();
     await page.waitForFunction(() => document.querySelector('#RunStop').value === 'Run');

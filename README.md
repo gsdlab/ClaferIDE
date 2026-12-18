@@ -149,7 +149,7 @@ Then you can go to any browser and type `http://localhost:[port]/` and open any 
 
 * Choose `Simple model of a Person` example in the dropdown box in the upper-left corner of the tool window.
 * Press `Compile` button right in the front of the drop down list.
-* Once you see the compilation is complete, go to `Solution Generator` view and press `Run` there (the default backend is `clafersg (Choco, and Alloy for temporal models)`).
+* Once you see the compilation is complete, go to `Solution Generator` view and press `Run` there (the default backend is `clafersg (auto)`, which chooses Choco for static models, Z3 for static models with reals or doubles, and Alloy for temporal models; `clafersg (Choco)`, `clafersg (Alloy)` and `clafersg (Z3)` select a backend).
 * The `Output` view should print the first generated instance.
 
 ### Important: Branches must correspond

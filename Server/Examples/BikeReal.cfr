@@ -1,0 +1,37 @@
+// Reals: exact rational and algebraic numbers, which only Z3 solves; clafersg (auto)
+// chooses Z3 for a static model with reals or doubles. There is no real literal: an
+// integer or a decimal literal is a real where a real is expected. An operation keeps the
+// kind of its operands, so it is exact only with a real operand: 2 / 3 is 0 (integers)
+// and 2.0 / 3 is 0.67 (decimals, with 2 digits here), but aBike.total / 3 is exact.
+
+abstract Feature
+    cost -> real
+    weight -> real
+
+abstract Bike
+    Light : Feature ?
+        [ cost = 19.99 ]
+        [ weight = 0.25 ]
+    Rack : Feature ?
+        [ cost = 34.5 ]
+        [ weight = 1.2 ]
+    Bell : Feature ?
+        [ cost = 4.75 ]
+        [ weight = 0.05 ]
+    Frame : Feature
+        [ cost = 250 ]
+        [ weight = 9.8 ]
+    subtotal -> real = sum Feature.cost
+    tax -> real = subtotal * 0.13
+    total -> real = subtotal + tax
+    weightPerFeature -> real = (sum Feature.weight) / #Feature
+    [ total <= 340 ]
+    [ weightPerFeature < 5 ]
+
+aBike : Bike
+
+change -> real = -aBike.total + 400
+share -> real = aBike.total / 3
+discount -> real = if aBike.total > 300 then 0.1 else 0
+
+<< max aBike.total >>
