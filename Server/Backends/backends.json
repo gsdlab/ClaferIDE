@@ -2,8 +2,8 @@
     "backends": [
         {
             "id": "chocoIG",
-            "label": "clafersg (Choco, and Alloy for temporal models)",
-            "tooltip": "The Clafer solution generator: static models with the Choco 6 CSP solver library (with optimization), temporal models with Alloy 6 Analyzer (traces)",
+            "label": "clafersg (auto)",
+            "tooltip": "The Clafer solution generator chooses the backend: Choco 6 for static models (with optimization), Z3 for static models with reals or doubles, and Alloy 6 for temporal models (traces)",
             "accepted_format": "clafer_source",
             "tool": "clafersg",
             "tool_args": ["--file=$filepath$", "--repl", "--prettify"],
@@ -14,7 +14,7 @@
                 "inc_all_scopes" : {"command": "IncGlobalScope $value$\n", "label": "All:", "default_value": 1},
                 "inc_individual_scope": {"command": "incScope $clafer$ $value$\n"},
                 "produce_scope_file" : {"command": "saveScopes\n"},
-                "set_int_scope" : {"command": "maxInt $value$\n", "label": "Max. integer:", "argument": "--maxint=$value$", "default_value": 127}
+                "set_int_scope" : {"command": "maxInt $value$\n", "label": "Max. integer:", "argument": "--maxint=$value$", "default_value": 127, "static_only": true}
             },
             "start_command": "dot\n",
             "control_buttons": [
@@ -29,7 +29,35 @@
                 {"id": "quit", "command": "q\n", "label" : "Quit", "tooltip": "Exit the IG safely"}
             ],
             "presentation_specifics": {
-                "prompt_title": ["ClaferChocoIG> ", "claferIG> "]
+                "prompt_title": ["ClaferChocoIG> ", "ClaferZ3IG> ", "claferIG> "]
+            }
+        },
+        {
+            "id": "chocoOnly",
+            "label": "clafersg (Choco)",
+            "tooltip": "The solution generator based on the Choco 6 CSP solver library, for static models with integers and decimals, with optimization",
+            "accepted_format": "clafer_source",
+            "tool": "clafersg",
+            "tool_args": ["--backend=choco", "--file=$filepath$", "--repl", "--prettify"],
+            "tool_version_args": ["--version"],
+            "scope_options": {
+                "set_default_scope" : {"command": "SetGlobalScope $value$\n", "label": "Default:", "argument": "--scope=$value$", "default_value": 1},
+                "set_individual_scope": {"command": "setScope $clafer$ $value$\n"},
+                "inc_all_scopes" : {"command": "IncGlobalScope $value$\n", "label": "All:", "default_value": 1},
+                "inc_individual_scope": {"command": "incScope $clafer$ $value$\n"},
+                "produce_scope_file" : {"command": "saveScopes\n"},
+                "set_int_scope" : {"command": "maxInt $value$\n", "label": "Max. integer:", "argument": "--maxint=$value$", "default_value": 127}
+            },
+            "start_command": "dot\n",
+            "control_buttons": [
+                {"id": "next_instance", "command": "n\ndot\n", "label" : "Next", "tooltip": "Next Solution"},
+                {"id": "diff", "command": "d\ndot\n", "label" : "Diff", "toggle": true, "default_on": true, "run_argument": "--diff", "tooltip": "Show each next instance, or state of a trace, as its changes from the previous one (+ appears, - disappears, ~ changes its value), in the output and the solution graph. It can be set before running."},
+                {"id": "check", "command": "check $value$\ndot\n", "label" : "Check", "argument": {"default_value": "", "allow_negative": true, "tooltip": "The line of the model whose assertions to check: all the assertions if it is empty or not positive"}, "tooltip": "Check the assertions of the model within the scopes (and, for a temporal model, the maximum trace length), and show a counterexample of each one that fails"},
+                {"id": "reload", "command": "r\ndot\n", "label" : "Reload", "tooltip": "Reload the model preserving scopes and other settings"},
+                {"id": "quit", "command": "q\n", "label" : "Quit", "tooltip": "Exit the IG safely"}
+            ],
+            "presentation_specifics": {
+                "prompt_title": "ClaferChocoIG> "
             }
         },
         {
@@ -56,13 +84,43 @@
                 {"id": "fork", "temporal_only": true, "command": "fork $value$\ndot\n", "label" : "Fork", "argument": {"default_value": 1, "tooltip": "The state from which the new trace differs: the states before it are kept"}, "tooltip": "Dynamic models: give another trace with the same states as the last trace before the given state"},
                 {"id": "check", "command": "check $value$\ndot\n", "label" : "Check", "argument": {"default_value": "", "allow_negative": true, "tooltip": "The line of the model whose assertions to check: all the assertions if it is empty or not positive"}, "tooltip": "Check the assertions of the model within the scopes, and show a counterexample of each one that fails"},
                 {"id": "trace_length", "temporal_only": true, "command": "tl $value$\n", "label" : "TL", "argument": {"default_value": 10, "tooltip": "The maximum number of states of a trace, at least 1"}, "tooltip": "Dynamic models: set the maximum trace length of the next traces; checks use it too"},
-                {"id": "next_config", "command": "config\ndot\n", "label" : "Next Config", "tooltip": "Next solution with another configuration"},
+                {"id": "next_config", "temporal_only": true, "command": "config\ndot\n", "label" : "Next Config", "tooltip": "Temporal models: next trace whose clafers that do not change over time differ from those of the traces so far"},
                 {"id": "reload", "command": "r\ndot\n", "label" : "Reload", "tooltip": "Reload the model preserving scopes and other settings"},
                 {"id": "clafer_model", "command": "claferModel\n", "label" : "Clafer Model", "tooltip": "Print the Clafer model along with the scopes and mappings"},
                 {"id": "quit", "command": "q\n", "label" : "Quit", "tooltip": "Exit the IG safely"}
             ],
             "presentation_specifics": {
                 "prompt_title": "claferIG> "
+            }
+        },
+        {
+            "id": "z3IG",
+            "label": "clafersg (Z3)",
+            "tooltip": "The solution generator based on the Z3 SMT solver, for static and temporal models with integers, decimals, reals and doubles, with optimization; its integers are unbounded",
+            "accepted_format": "clafer_source",
+            "tool": "clafersg",
+            "tool_args": ["--backend=z3", "--file=$filepath$", "--repl"],
+            "tool_version_args": ["--version"],
+            "scope_options": {
+                "set_default_scope" : {"command": "SetGlobalScope $value$\n", "label": "Default:", "argument": "--scope=$value$", "default_value": 1},
+                "set_individual_scope": {"command": "setScope $clafer$ $value$\n"},
+                "inc_all_scopes" : {"command": "IncGlobalScope $value$\n", "label": "All:", "default_value": 1},
+                "inc_individual_scope": {"command": "incScope $clafer$ $value$\n"},
+                "produce_scope_file" : {"command": "saveScopes\n"}
+            },
+            "start_command": "dot\n",
+            "control_buttons": [
+                {"id": "next_instance", "command": "n\ndot\n", "label" : "Next", "tooltip": "Next Solution: an instance of a static model, or a trace of a temporal model"},
+                {"id": "diff", "command": "d\ndot\n", "label" : "Diff", "toggle": true, "default_on": true, "run_argument": "--diff", "tooltip": "Show each next instance, or state of a trace, as its changes from the previous one (+ appears, - disappears, ~ changes its value), in the output and the solution graph. It can be set before running."},
+                {"id": "fork", "command": "fork $value$\ndot\n", "label" : "Fork", "temporal_only": true, "argument": {"default_value": 1, "tooltip": "The state from which the new trace differs: the states before it are kept"}, "tooltip": "Temporal models: give another trace with the same states as the last trace before the given state"},
+                {"id": "check", "command": "check $value$\ndot\n", "label" : "Check", "argument": {"default_value": "", "allow_negative": true, "tooltip": "The line of the model whose assertions to check: all the assertions if it is empty or not positive"}, "tooltip": "Check the assertions of the model within the scopes (and, for a temporal model, the maximum trace length), and show a counterexample of each one that fails"},
+                {"id": "trace_length", "command": "tl $value$\n", "label" : "TL", "temporal_only": true, "argument": {"default_value": 10, "tooltip": "The maximum number of states of a trace, at least 1"}, "tooltip": "Temporal models: set the maximum trace length of the next traces; checks use it too"},
+                {"id": "next_config", "command": "config\ndot\n", "label" : "Next Config", "temporal_only": true, "tooltip": "Temporal models: next trace whose clafers that do not change over time differ from those of the traces so far"},
+                {"id": "reload", "command": "r\ndot\n", "label" : "Reload", "tooltip": "Reload the model preserving scopes and other settings"},
+                {"id": "quit", "command": "q\n", "label" : "Quit", "tooltip": "Exit the IG safely"}
+            ],
+            "presentation_specifics": {
+                "prompt_title": "ClaferZ3IG> "
             }
         }
     ]

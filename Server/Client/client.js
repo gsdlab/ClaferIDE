@@ -70,14 +70,11 @@ function getConfiguration()
     		"onPoll" : function(module, responseObject){
 		        if (responseObject.args)
 		        {
-		            module.host.print("ClaferIDE> clafer " + responseObject.args + "\n");
+		            module.host.print("ClaferIDE> claferc " + responseObject.args + "\n");
 		        }
     		},
     		"onCompleted" : function(module, responseObject){
-		        if (responseObject.args)
-		        {
-		            module.host.print("ClaferIDE> clafer " + responseObject.args + "\n");
-		        }
+		        // onPoll has printed the arguments of the compiler
 
 		        if (responseObject.compiled_formats)
 		        {
@@ -103,7 +100,7 @@ function getConfiguration()
 
 			        if (responseObject.temporal)
 			        {
-			        	module.host.print("ClaferIDE> A temporal model: both solution generators give its traces with Alloy.\n");
+			        	module.host.print("ClaferIDE> A temporal model: clafersg (auto) and clafersg (Alloy) give its traces with Alloy, and clafersg (Z3) with Z3; clafersg (Choco) does not solve it.\n");
 			        }
 
 			        if (module.host.storage.toReload)
