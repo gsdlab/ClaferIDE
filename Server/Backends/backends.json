@@ -29,7 +29,7 @@
                 {"id": "quit", "command": "q\n", "label" : "Quit", "tooltip": "Exit the IG safely"}
             ],
             "presentation_specifics": {
-                "prompt_title": ["ClaferChocoIG> ", "ClaferZ3IG> ", "claferIG> "]
+                "prompt_title": ["Choco> ", "Z3> ", "Alloy> "]
             }
         },
         {
@@ -57,7 +57,7 @@
                 {"id": "quit", "command": "q\n", "label" : "Quit", "tooltip": "Exit the IG safely"}
             ],
             "presentation_specifics": {
-                "prompt_title": "ClaferChocoIG> "
+                "prompt_title": "Choco> "
             }
         },
         {
@@ -90,7 +90,7 @@
                 {"id": "quit", "command": "q\n", "label" : "Quit", "tooltip": "Exit the IG safely"}
             ],
             "presentation_specifics": {
-                "prompt_title": "claferIG> "
+                "prompt_title": "Alloy> "
             }
         },
         {
@@ -120,7 +120,7 @@
                 {"id": "quit", "command": "q\n", "label" : "Quit", "tooltip": "Exit the IG safely"}
             ],
             "presentation_specifics": {
-                "prompt_title": "ClaferZ3IG> "
+                "prompt_title": "Z3> "
             }
         }
     ]
