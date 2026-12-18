@@ -6,7 +6,7 @@ Minor release with Clafer 0.6.1.
 * A model with decimals, reals or doubles compiles: the Alloy output, which cannot express them, is compiled in its own run, so its failure only leaves the Alloy view empty, with its message.
 * New examples `BikeReal.cfr` and `BikeDouble.cfr`, the bike with reals and with doubles, for Z3; `Bike.cfr` says that Choco and Z3 solve decimals.
 * The output shows the compiler as `claferc`, once, and says which solution generators give the traces of a temporal model.
-* The solution generators' prompts are clafersg's new `Choco> `, `Alloy> ` and `Z3> `.
+* The solution generators' prompts are clafersg's new `Choco> `, `Alloy> ` and `Z3> `, and still those before 0.6.1, `ClaferChocoIG> `, `claferIG> ` and `ClaferZ3IG> `.
 * `clafersg (auto)` passes its maximum integer, Choco's 127, only for static models, so Alloy solves temporal models with its own integer width instead of 8-bit integers, which made, e.g., the Counter example take minutes.
 
 * Use the updated shared startup script to check Java `claferc` and `clafersg`, then launch the server under Supervisor from any working directory without probing the retired executables.
