@@ -10,7 +10,7 @@
         {"url": "Bike.cfr", "label": "Bike with decimal costs and weights (Choco or Z3)"},
         {"url": "BikeReal.cfr", "label": "Bike with real costs and weights (Z3)"},
         {"url": "BikeDouble.cfr", "label": "Bike with double costs and weights (Z3)"},
-        {"url": "CoffeeMachine.cfr", "label": "Coffee machine with temporal behaviour (Alloy)"},
+        {"url": "CoffeeMachine.cfr", "label": "Coffee machine with temporal behaviour (Alloy or Z3)"},
         {"url": "Counter.cfr", "label": "Counter from 1 to 5 with an initial value (Alloy)"}
     ]        
 }

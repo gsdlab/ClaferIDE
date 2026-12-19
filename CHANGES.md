@@ -2,6 +2,7 @@
 
 Minor release with Clafer 0.6.1.
 
+* Running a solution generator names it, e.g., `ClaferIDE> Running clafersg (auto)...`, and clafersg (auto) then says which backend it chose. The coffee machine example says that Alloy and Z3 find its traces; the counter example stays Alloy only, since Z3 does not quantify over `integer`.
 * The solution generators are `clafersg (auto)`, which chooses Choco for static models, Z3 for static models with reals or doubles, and Alloy for temporal models, and `clafersg (Choco)`, `clafersg (Alloy)` and `clafersg (Z3)`, which select a backend. Next Config is offered for temporal models only.
 * A model with decimals, reals or doubles compiles: the Alloy output, which cannot express them, is compiled in its own run, so its failure only leaves the Alloy view empty, with its message.
 * New examples `BikeReal.cfr` and `BikeDouble.cfr`, the bike with reals and with doubles, for Z3; `Bike.cfr` says that Choco and Z3 solve decimals.
