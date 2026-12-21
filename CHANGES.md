@@ -1,4 +1,4 @@
-##### ClaferIDE Version 0.6.1, unreleased
+##### ClaferIDE Version 0.6.1, Dec 22, 2026
 
 Minor release with Clafer 0.6.1.
 
