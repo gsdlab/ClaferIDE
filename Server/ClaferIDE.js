@@ -179,6 +179,12 @@ server.post('/modelgraph', function(req, res)
         return;
     }
 
+    var graph = (process.compiled_formats || []).find(function(format) { return format.id === "graph"; });
+    if (!process.compiler_completed || !graph || graph.message !== "OK")
+    {
+        res.status(409).send("Compile a valid model before requesting its graph.");
+        return;
+    }
     sendGraph(process.file + ".dot", req, res);
 });
 
@@ -267,7 +273,10 @@ server.post('/upload', /*commandMiddleware, */function(req, res, next)
     lib.handleUploads(req, res, next, fileReady, true);
 
     function fileReady(process)
-    {        
+    {
+        // Solver completion belongs to the solver, including when it closes
+        // during a recompilation. Only the current compiler callback is ready.
+        process.compiler_completed = false;
 
         var loadExampleInEditor = req.body.loadExampleInEditor;
         if (process.loadedViaURL)
@@ -321,6 +330,7 @@ server.post('/upload', /*commandMiddleware, */function(req, res, next)
                 process.model = "";                                   
 
             lib.runClaferCompiler(req.body.windowKey, specifiedArgs, genericArgs, function(){
+                process.compiler_completed = true;
                 process.mode_completed = true;
             });
 
@@ -363,7 +373,8 @@ server.post('/poll', /*pollingMiddleware,*/ function(req, res, next)
 
         console.log(process.mode + "_" + process.mode_completed);
 
-        if (process.mode_completed) // the execution of the current mode is completed
+        var modeCompleted = process.mode === "compiler" ? process.compiler_completed : process.mode_completed;
+        if (modeCompleted) // the execution of the current mode is completed
         {
             if (process.mode == "compiler") // if the mode completed is compilation
             {       
@@ -376,7 +387,7 @@ server.post('/poll', /*pollingMiddleware,*/ function(req, res, next)
                 jsonObj.scopes = "";
                 jsonObj.model = process.model;
                 jsonObj.compiler_message = process.compiler_message;
-                // temporal models are solved with Alloy, by clafersg and by claferIG
+                // Temporal models use Java Alloy with either backend selection.
                 jsonObj.temporal = lib.isTemporalModel(process);
                 res.end(JSON.stringify(jsonObj));
 

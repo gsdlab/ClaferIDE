@@ -70,14 +70,11 @@ function getConfiguration()
     		"onPoll" : function(module, responseObject){
 		        if (responseObject.args)
 		        {
-		            module.host.print("ClaferIDE> clafer " + responseObject.args + "\n");
+		            module.host.print("ClaferIDE> claferc " + responseObject.args + "\n");
 		        }
     		},
     		"onCompleted" : function(module, responseObject){
-		        if (responseObject.args)
-		        {
-		            module.host.print("ClaferIDE> clafer " + responseObject.args + "\n");
-		        }
+		        // onPoll has printed the arguments of the compiler
 
 		        if (responseObject.compiled_formats)
 		        {
@@ -103,7 +100,7 @@ function getConfiguration()
 
 			        if (responseObject.temporal)
 			        {
-			        	module.host.print("ClaferIDE> A temporal model: both solution generators give its traces with Alloy.\n");
+			        	module.host.print("ClaferIDE> A temporal model: clafersg (auto) and clafersg (Alloy) give its traces with Alloy, and clafersg (Z3) with Z3; clafersg (Choco) does not solve it.\n");
 			        }
 
 			        if (module.host.storage.toReload)
@@ -169,7 +166,8 @@ function getConfiguration()
 			},
 			"onStarted": function (module)
 			{
-		        module.host.print("ClaferIDE> Running the chosen solution generator...\n");
+		        // the backend chosen in the list, e.g., clafersg (auto); clafersg says which backend auto chooses
+		        module.host.print("ClaferIDE> Running " + $("#backend option:selected").text() + "...\n");
 		        module.host.storage.showGraph = true;
 			},
 			"onStopped": function (module)
@@ -261,7 +259,7 @@ function getConfiguration()
     return {"modules": modules, "settings": settings};
 }
 
-// what claferIG says about the graph of a solution, which the tool saves after each solution
+// What the Alloy backend says about the graph saved after each solution.
 var GRAPH_SAVED = /Saved to \S+\.dot\r?\n/;
 var GRAPH_MESSAGES = /(Saved to \S+\.dot|No solution yet: type 'n' for the first one\.)\r?\n/g;
 

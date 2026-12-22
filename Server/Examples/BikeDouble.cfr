@@ -1,0 +1,41 @@
+// Doubles: IEEE 754 binary64 floating point numbers, which only Z3 solves; clafersg
+// (auto) chooses Z3 for a static model with reals or doubles. A double literal has an
+// exponent, e.g., 19.99e0 or 1.5e-3; an integer literal is a double where a double is
+// expected, but a decimal literal such as 19.99 is not. Arithmetic rounds to the nearest
+// double, so 0.1e0 + 0.2e0 is 0.30000000000000004. Z3 does not optimize doubles, so this
+// model has no objective (BikeReal.cfr maximizes the total), and it has no division,
+// which makes floating point slow to solve.
+
+abstract Feature
+    cost -> double
+    weight -> double
+
+abstract Bike
+    Light : Feature ?
+        [ cost = 19.99e0 ]
+        [ weight = 0.25e0 ]
+    Rack : Feature ?
+        [ cost = 34.5e0 ]
+        [ weight = 1.2e0 ]
+    Bell : Feature ?
+        [ cost = 4.75e0 ]
+        [ weight = 0.05e0 ]
+    Frame : Feature
+        [ cost = 250 ]
+        [ weight = 9.8e0 ]
+    subtotal -> double = sum Feature.cost
+    tax -> double = subtotal * 0.13e0
+    total -> double = subtotal + tax
+    [ total <= 340 ]
+
+aBike : Bike
+
+// a reference to a set of an integer and a double
+size -> 1, 2.5e0
+    [ this != 1 ]
+
+change -> double = -aBike.total + 400
+rounding -> double = 0.1e0 + 0.2e0
+// 0, as a double, is 0.0 or -0.0, which = does not tell apart: two instances differ only so
+discount -> double = if aBike.total > 300 then 0.1e0 else 0
+

@@ -1,3 +1,24 @@
+##### ClaferIDE Version 0.6.1, Dec 22, 2026
+
+Minor release with Clafer 0.6.1.
+
+* Running a solution generator names it, e.g., `ClaferIDE> Running clafersg (auto)...`, and clafersg (auto) then says which backend it chose. The coffee machine example says that Alloy and Z3 find its traces; the counter example stays Alloy only, since Z3 does not quantify over `integer`.
+* The solution generators are `clafersg (auto)`, which chooses Choco for static models, Z3 for static models with reals or doubles, and Alloy for temporal models, and `clafersg (Choco)`, `clafersg (Alloy)` and `clafersg (Z3)`, which select a backend. Next Config is offered for temporal models only.
+* A model with decimals, reals or doubles compiles: the Alloy output, which cannot express them, is compiled in its own run, so its failure only leaves the Alloy view empty, with its message.
+* New examples `BikeReal.cfr` and `BikeDouble.cfr`, the bike with reals and with doubles, for Z3; `Bike.cfr` says that Choco and Z3 solve decimals.
+* The output shows the compiler as `claferc`, once, and says which solution generators give the traces of a temporal model.
+* The solution generators' prompts are clafersg's new `Choco> `, `Alloy> ` and `Z3> `, and still those before 0.6.1, `ClaferChocoIG> `, `claferIG> ` and `ClaferZ3IG> `.
+* `clafersg (auto)` passes its maximum integer, Choco's 127, only for static models, so Alloy solves temporal models with its own integer width instead of 8-bit integers, which made, e.g., the Counter example take minutes.
+
+* Use the updated shared startup script to check Java `claferc` and `clafersg`, then launch the server under Supervisor from any working directory without probing the retired executables.
+
+* Run the Alloy backend through Java `clafersg --backend alloy`, keeping the existing backend selection and controls. Startup, browser and server smoke coverage block both `clafer` and `claferIG`.
+
+* Exercise the real server and browser in CI with Java compilation, static instances, temporal traces, imports, uploads, downloads, and model/solution graphs, while blocking the Haskell compiler.
+* Wait for the current compilation after a solver session ends, and reject model-graph requests after a failed or unfinished compilation instead of returning stale output.
+
+* Compile models with Java `claferc` and check that compiler at startup, through the updated shared platform. The server configuration can select `clafer` explicitly for a legacy installation.
+
 ##### ClaferIDE Version 0.6.0, Nov 29, 2026
 
 Minor release with Clafer 0.6.0.

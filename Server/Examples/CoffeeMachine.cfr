@@ -2,7 +2,8 @@
 //
 // A model with temporal operators is dynamic: its instances are traces, sequences of
 // states that change over time. Press Next to see a trace. It ends with a loop back to
-// an earlier state, and repeats from there forever. Alloy only.
+// an earlier state, and repeats from there forever. clafersg (auto) and clafersg (Alloy)
+// find its traces with Alloy, and clafersg (Z3) with Z3.
 //
 // The styles can be mixed freely, and each one fits a different kind of statement:
 //   1. transitions: how the machine moves from state to state
