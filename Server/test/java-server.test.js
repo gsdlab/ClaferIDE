@@ -9,6 +9,9 @@ const { spawn, spawnSync } = require('node:child_process');
 const { setTimeout: delay } = require('node:timers/promises');
 const { chromium } = require('playwright');
 
+// The tools are released together, with the same version.
+const { version } = require('../package.json');
+
 const serverSource = path.resolve(__dirname, '..');
 const output = path.join(serverSource, 'test-results', 'java-server');
 
@@ -179,8 +182,8 @@ test('ClaferIDE browser and HTTP workflows use the real Java tools', { timeout: 
   let page;
   try {
     const init = await (await server.request('/initdata')).json();
-    assert.match(init.versions, /claferc v0\.6\.1/);
-    assert.match(init.versions, /clafersg v0\.6\.1/);
+    assert.ok(init.versions.includes(`claferc v${version}.`), init.versions);
+    assert.ok(init.versions.includes(`clafersg v${version}.`), init.versions);
     const first = successful(await compile(server, 'smoke-static', 'Feature\n  extra ?\n'));
     assert.match(first.alloy.result, /sig Feature/);
     const downloaded = await server.request('/saveformat?windowKey=smoke-static&fileid=alloy');
