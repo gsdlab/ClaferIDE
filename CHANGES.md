@@ -1,3 +1,7 @@
+# Unreleased
+
+* Coordinate shared instance consumers with the solver's stable containment-path names. Text and solution graphs continue to render the solver's local tree labels and qualified diff/reference labels directly ([chocosolver#152](https://github.com/gsdlab/chocosolver/issues/152)).
+
 ##### ClaferIDE Version 0.6.1, Dec 22, 2026
 
 Minor release with Clafer 0.6.1.
