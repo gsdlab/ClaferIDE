@@ -179,8 +179,8 @@ test('ClaferIDE browser and HTTP workflows use the real Java tools', { timeout: 
   let page;
   try {
     const init = await (await server.request('/initdata')).json();
-    assert.match(init.versions, /claferc v0\.6\.1/);
-    assert.match(init.versions, /clafersg v0\.6\.1/);
+    assert.match(init.versions, /claferc v0\.6\.[12]/);
+    assert.match(init.versions, /clafersg v0\.6\.[12]/);
     const first = successful(await compile(server, 'smoke-static', 'Feature\n  extra ?\n'));
     assert.match(first.alloy.result, /sig Feature/);
     const downloaded = await server.request('/saveformat?windowKey=smoke-static&fileid=alloy');
