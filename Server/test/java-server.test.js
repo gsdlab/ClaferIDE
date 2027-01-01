@@ -272,7 +272,7 @@ test('ClaferIDE browser and HTTP workflows use the real Java tools', { timeout: 
     successful(temporal);
     assert.equal(temporal.temporal, true);
     await control(server, 'smoke-temporal', 'run', { intHighScopeValue: '127' });
-    // Choco's integer bound is not passed to Alloy, which would solve the trace with 8-bit integers
+    // Choco-solver's integer bound is not passed to Alloy, which would solve the trace with 8-bit integers
     let temporalArgs = '';
     const temporalOutput = await until(async () => {
       const value = await (await server.request('/poll', { windowKey: 'smoke-temporal', command: 'ping' })).json();

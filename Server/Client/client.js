@@ -100,7 +100,7 @@ function getConfiguration()
 
 			        if (responseObject.temporal)
 			        {
-			        	module.host.print("ClaferIDE> A temporal model: clafersg (auto) and clafersg (Alloy) give its traces with Alloy, and clafersg (Z3) with Z3; clafersg (Choco) does not solve it.\n");
+			        	module.host.print("ClaferIDE> A temporal model: clafersg (auto) and clafersg (Alloy) give its traces with Alloy, and clafersg (Z3) with Z3; clafersg (Choco-solver) does not solve it.\n");
 			        }
 
 			        if (module.host.storage.toReload)
