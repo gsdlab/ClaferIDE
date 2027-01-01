@@ -1,3 +1,7 @@
+##### ClaferIDE, Unreleased
+
+* README: the current version and its requirements (Java 21, `claferc`), the contributors, release tags instead of the former branch `develop`, and working links.
+
 ##### ClaferIDE Version 0.7.0, Dec 31, 2026
 
 Minor release with Clafer 0.7.0.

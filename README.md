@@ -1,12 +1,12 @@
 ClaferIDE
 =========
 
-##### v0.5.5
+##### v0.7.0
 
 A web-based IDE for Clafer.
 
 ClaferIDE is part of Clafer Tools.
-Read more in the paper [Clafer Tools for Product Line Engineering](http://gsd.uwaterloo.ca/publications/view/519).
+Read more in the paper [Clafer Tools for Product Line Engineering](https://doi.org/10.1145/2499777.2499779).
 
 ### Live demo
 
@@ -36,17 +36,18 @@ The client-side is implemented using `JavaScript/HTML` and handles all the IDE f
 Contributors
 ------------
 
-* [Alexandr Murashkin](http://gsd.uwaterloo.ca/amurashk). Original developer.
+* [Alexandr Murashkin](https://github.com/alex-murashkin). Original developer.
 * [Michał Antkiewicz](https://uwaterloo.ca/waterloo-intelligent-systems-engineering-lab/profiles/michal-antkiewicz). Research Engineer. Requirements, development, architecture, testing, technology transfer.
-* [Eldar Khalilov](http://gsd.uwaterloo.ca/ekhalilov). Developer. Upgrade to 0.4.2 (replace XML with JSON, test suites).
+* [Kacper Bąk](https://kacper.me/). Developer. Migration to the Java compiler and solver, browser tests.
+* [Eldar Khalilov](https://github.com/El-Khalilov). Developer. Upgrade to 0.4.2 (replace XML with JSON, test suites).
 
 Installation and running
 ------------------------
 
 ### Dependencies for running
 
-* [Java Platform (JDK)](https://adoptium.net/) v17+
-* [Clafer](https://github.com/gsdlab/clafer) v0.5.5
+* [Java](https://adoptium.net/) 21 or later
+* [Clafer Tools](https://wiselab.uwaterloo.ca/clafer-tools-binary-distributions) 0.7.0: `claferc` and `clafersg`
   * can be from the binary distribution
 * [Node.js](https://nodejs.org/), tested with v26
 * Backends' dependencies must be satisfied. See the backend installation steps below.
@@ -65,11 +66,7 @@ git submodule update
 
 This will install the platform.
 
-When working with a branch other then `master`, you need to additionally checkout that branch (e.g., `develop`):
-
-```
-git submodule foreach git checkout develop
-```
+After switching to another branch or release tag, execute `git submodule update` again.
 
 3. Go to `<target directory>/ClaferIDE/Server` and execute
 
@@ -116,7 +113,7 @@ A model can import other models with `//# OPTIONS --import=...` (Clafer 0.5.4). 
 
 `java -version`
 
-> `openjdk version "17"`
+> `openjdk version "21"`
 
 `node -v`
 
@@ -155,10 +152,10 @@ Then you can go to any browser and type `http://localhost:[port]/` and open any 
 ### Important: Branches must correspond
 
 All related projects are following the *simultaneous release model*.
-The branch `master` contains releases, whereas the branch `develop` contains code under development.
-When building the tools, the branches should match.
-Releases from branches `master` are guaranteed to work well together.
-Development versions from branches `develop` should work well together but this might not always be the case.
+Releases are tagged with the same version number in the repositories of all the tools, and the branch `master`
+contains the latest release and the changes made since.
+When building the tools, check out the same release tag in all the repositories, or `master` in all of them.
+The releases are guaranteed to work well together.
 
 Need help?
 ==========
