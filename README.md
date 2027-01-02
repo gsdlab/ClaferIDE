@@ -36,10 +36,10 @@ The client-side is implemented using `JavaScript/HTML` and handles all the IDE f
 Contributors
 ------------
 
-* [Alexandr Murashkin](https://github.com/alex-murashkin). Original developer.
+* [Alexandr Murashkin](https://gsd.uwaterloo.ca/amurashk.html). Original developer.
 * [Michał Antkiewicz](https://uwaterloo.ca/waterloo-intelligent-systems-engineering-lab/profiles/michal-antkiewicz). Research Engineer. Requirements, development, architecture, testing, technology transfer.
 * [Kacper Bąk](https://kacper.me/). Developer. Migration to the Java compiler and solver, browser tests.
-* [Eldar Khalilov](https://github.com/El-Khalilov). Developer. Upgrade to 0.4.2 (replace XML with JSON, test suites).
+* [Eldar Khalilov](https://gsd.uwaterloo.ca/ekhalilov.html). Developer. Upgrade to 0.4.2 (replace XML with JSON, test suites).
 
 Installation and running
 ------------------------
