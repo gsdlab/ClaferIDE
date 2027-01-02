@@ -1,12 +1,12 @@
 ClaferIDE
 =========
 
-##### v0.5.5
+##### v0.7.1
 
 A web-based IDE for Clafer.
 
 ClaferIDE is part of Clafer Tools.
-Read more in the paper [Clafer Tools for Product Line Engineering](http://gsd.uwaterloo.ca/publications/view/519).
+Read more in the paper [Clafer Tools for Product Line Engineering](https://doi.org/10.1145/2499777.2499779).
 
 ### Live demo
 
@@ -36,17 +36,18 @@ The client-side is implemented using `JavaScript/HTML` and handles all the IDE f
 Contributors
 ------------
 
-* [Alexandr Murashkin](http://gsd.uwaterloo.ca/amurashk). Original developer.
+* [Alexandr Murashkin](https://gsd.uwaterloo.ca/amurashk.html). Original developer.
 * [Michał Antkiewicz](https://uwaterloo.ca/waterloo-intelligent-systems-engineering-lab/profiles/michal-antkiewicz). Research Engineer. Requirements, development, architecture, testing, technology transfer.
-* [Eldar Khalilov](http://gsd.uwaterloo.ca/ekhalilov). Developer. Upgrade to 0.4.2 (replace XML with JSON, test suites).
+* [Kacper Bąk](https://kacper.me/). Developer. Migration to the Java compiler and solver, browser tests.
+* [Eldar Khalilov](https://gsd.uwaterloo.ca/ekhalilov.html). Developer. Upgrade to 0.4.2 (replace XML with JSON, test suites).
 
 Installation and running
 ------------------------
 
 ### Dependencies for running
 
-* [Java Platform (JDK)](https://adoptium.net/) v17+
-* [Clafer](https://github.com/gsdlab/clafer) v0.5.5
+* [Java](https://adoptium.net/) 21 or later
+* [Clafer Tools](https://wiselab.uwaterloo.ca/clafer-tools-binary-distributions) 0.7.1: `claferc` and `clafersg`
   * can be from the binary distribution
 * [Node.js](https://nodejs.org/), tested with v26
 * Backends' dependencies must be satisfied. See the backend installation steps below.
@@ -65,11 +66,7 @@ git submodule update
 
 This will install the platform.
 
-When working with a branch other then `master`, you need to additionally checkout that branch (e.g., `develop`):
-
-```
-git submodule foreach git checkout develop
-```
+After switching to another branch or release tag, execute `git submodule update` again.
 
 3. Go to `<target directory>/ClaferIDE/Server` and execute
 
@@ -108,15 +105,15 @@ A model can import other models with `//# OPTIONS --import=...` (Clafer 0.5.4). 
 
 `claferc --version`
 
-> `claferc v0.7.0`
+> `claferc v0.7.1`
 
 `clafersg --version`
 
-> `clafersg v0.7.0.2026-12-31`
+> `clafersg v0.7.1.2027-01-01`
 
 `java -version`
 
-> `openjdk version "17"`
+> `openjdk version "21"`
 
 `node -v`
 
@@ -149,16 +146,16 @@ Then you can go to any browser and type `http://localhost:[port]/` and open any 
 
 * Choose `Simple model of a Person` example in the dropdown box in the upper-left corner of the tool window.
 * Press `Compile` button right in the front of the drop down list.
-* Once you see the compilation is complete, go to `Solution Generator` view and press `Run` there (the default backend is `clafersg (auto)`, which chooses Choco for static models, Z3 for static models with reals or doubles, and Alloy for temporal models; `clafersg (Choco)`, `clafersg (Alloy)` and `clafersg (Z3)` select a backend).
+* Once you see the compilation is complete, go to `Solution Generator` view and press `Run` there (the default backend is `clafersg (auto)`, which chooses Choco-solver for static models, Z3 for static models with reals or doubles, and Alloy for temporal models; `clafersg (Choco-solver)`, `clafersg (Alloy)` and `clafersg (Z3)` select a backend).
 * The `Output` view should print the first generated instance.
 
 ### Important: Branches must correspond
 
 All related projects are following the *simultaneous release model*.
-The branch `master` contains releases, whereas the branch `develop` contains code under development.
-When building the tools, the branches should match.
-Releases from branches `master` are guaranteed to work well together.
-Development versions from branches `develop` should work well together but this might not always be the case.
+Releases are tagged with the same version number in the repositories of all the tools, and the branch `master`
+contains the latest release and the changes made since.
+When building the tools, check out the same release tag in all the repositories, or `master` in all of them.
+The releases are guaranteed to work well together.
 
 Need help?
 ==========
@@ -168,7 +165,7 @@ Need help?
 
 ### Java compiler (0.6.1)
 
-The server uses `claferc` from the Clafer Tools 0.7.0 Java bundle for compilation and its startup version check. Update submodules together with the application and put the tools on `PATH`. For an older Haskell compiler, set `"compiler": "clafer"` in `Server/config.json`.
+The server uses `claferc` from the Clafer Tools 0.7.1 Java bundle for compilation and its startup version check. Update submodules together with the application and put the tools on `PATH`. For an older Haskell compiler, set `"compiler": "clafer"` in `Server/config.json`.
 
 The `clafersg` backend reads `.cfr` directly, so it requires no generated JavaScript. The Alloy selection also runs `clafersg`, with `--backend alloy --repl`; `claferIG` is no longer required. Existing `alloyIG` selections and compiler scope-strategy forwarding are preserved. This requires Clafer Tools 0.6.1 with static Alloy and solver compiler-option support.
 
